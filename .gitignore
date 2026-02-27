@@ -60,6 +60,7 @@ backend/settings.json
 *.pdf
 *.docx
 *.md
+!README.md
 *.txt
 !requirements.txt
 obsidian/
