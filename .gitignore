@@ -1,0 +1,71 @@
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Database
+backend/data/*.db
+*.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+server.log
+
+# Generated audio files
+frontend/audio/
+
+# Temp files
+*.tmp
+*.bak
+
+# Windows shortcuts
+*.lnk
+nul
+
+# Claude Code
+.claude/
+
+# Generated audio (static dir)
+frontend/static/audio/
+
+# User-specific settings
+backend/settings.json
+
+# Documents
+*.pdf
+*.docx
+*.md
+*.txt
+!requirements.txt
+obsidian/
+
+# Debug/scratch files
+db_info.txt
+result.txt
+backend/result.txt
+backend/data/*_backup.json

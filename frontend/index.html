@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Vocabulary Trainer - AI 기반 어휘 학습</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Fredoka+One&family=Nunito:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css?v=37">
+</head>
+
+<body>
+    <a href="#dashboard-view" class="skip-link">메인 콘텐츠로 건너뛰기</a>
+    <div class="app-container">
+        <!-- Mobile hamburger button -->
+        <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="메뉴">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" role="navigation" aria-label="메인 메뉴">
+            <div class="logo">
+                <span class="logo-icon">📚</span>
+                <span class="logo-text">VocabTrainer</span>
+            </div>
+
+            <ul class="nav-menu">
+                <li class="nav-item active" data-view="dashboard">
+                    <span class="nav-icon">🏠</span> 대시보드
+                </li>
+                <li class="nav-item" data-view="daily">
+                    <span class="nav-icon">📅</span> 오늘의 학습
+                </li>
+                <li class="nav-item" data-view="words">
+                    <span class="nav-icon">📝</span> 단어 목록
+                </li>
+                <li class="nav-item" data-view="documents">
+                    <span class="nav-icon">📁</span> 문서 관리
+                </li>
+                <li class="nav-item" id="nav-settings" onclick="showSettingsModal()">
+                    <span class="nav-icon">⚙️</span> 설정
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="stats-mini">
+                    <div class="stat-mini">
+                        <span class="stat-value" id="sidebar-total">0</span>
+                        <span class="stat-label">Total</span>
+                    </div>
+                    <div class="stat-mini">
+                        <span class="stat-value" id="sidebar-mastered">0</span>
+                        <span class="stat-label">Mastered</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" role="main">
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="view active">
+                <header class="view-header">
+                    <div>
+                        <h1>대시보드</h1>
+                        <p class="date-display" id="current-date">2026년 1월 26일</p>
+                    </div>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card gradient-purple">
+                        <span class="stat-icon">📚</span>
+                        <div class="stat-info">
+                            <span class="stat-number" id="stat-total">0</span>
+                            <span class="stat-title">총 단어</span>
+                        </div>
+                    </div>
+                    <div class="stat-card gradient-green">
+                        <span class="stat-icon">✅</span>
+                        <div class="stat-info">
+                            <span class="stat-number" id="stat-mastered">0</span>
+                            <span class="stat-title">마스터함</span>
+                        </div>
+                    </div>
+                    <div class="stat-card gradient-blue">
+                        <span class="stat-icon">📖</span>
+                        <div class="stat-info">
+                            <span class="stat-number" id="stat-learning">0</span>
+                            <span class="stat-title">학습 중</span>
+                        </div>
+                    </div>
+                    <div class="stat-card gradient-orange">
+                        <span class="stat-icon">⏰</span>
+                        <div class="stat-info">
+                            <span class="stat-number" id="stat-due">0</span>
+                            <span class="stat-title">오늘 복습</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gamification Bar -->
+                <div class="gamification-bar" id="gamification-bar">
+                    <div class="gami-level">
+                        <span class="gami-level-badge" id="gami-level">Lv.1</span>
+                    </div>
+                    <div class="gami-xp">
+                        <div class="gami-xp-label">
+                            <span id="gami-xp-current">0</span> / <span id="gami-xp-next">100</span> XP
+                        </div>
+                        <div class="gami-xp-bar">
+                            <div class="gami-xp-fill" id="gami-xp-fill" style="width:0%"></div>
+                        </div>
+                    </div>
+                    <div class="gami-streak">
+                        <span class="gami-streak-icon">🔥</span>
+                        <span id="gami-streak-count">0</span>일 연속
+                        <span class="gami-streak-best" id="gami-streak-best">(최장 0일)</span>
+                    </div>
+                </div>
+
+                <!-- Badge Grid -->
+                <div class="card badge-card" id="badge-section" style="display:none">
+                    <h3 class="card-title">🏅 배지</h3>
+                    <div class="badge-grid" id="badge-grid">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="main-column">
+                        <div class="card">
+                            <h3 class="card-title">📤 빠른 문서 업로드</h3>
+                            <div id="upload-zone" class="upload-zone">
+                                <div class="upload-icon">📄</div>
+                                <p>문서 파일(PDF, TXT, EPUB)을 여기로 드래그하세요</p>
+                                <input type="file" id="file-input" accept=".pdf,.txt,.epub">
+                            </div>
+                            <div class="upload-options">
+                                <div class="option-group">
+                                    <label>언어</label>
+                                    <select id="upload-language">
+                                        <option value="auto">자동 감지</option>
+                                        <option value="en">영어 (English)</option>
+                                        <option value="ja">일본어 (日本語)</option>
+                                        <option value="zh">중국어 (中文)</option>
+                                    </select>
+                                </div>
+                                <div class="option-group">
+                                    <label>최소 레벨</label>
+                                    <select id="min-level">
+                                        <option value="B2">B2 (중상급)</option>
+                                        <option value="C1">C1 (고급)</option>
+                                        <option value="C2" selected>C2 (최고급)</option>
+                                        <option value="N3">N3 (중급)</option>
+                                        <option value="N2">N2 (고급)</option>
+                                        <option value="N1">N1 (최고급)</option>
+                                    </select>
+                                </div>
+                                <div class="option-group">
+                                    <label>최대 단어 수</label>
+                                    <input type="number" id="max-words" value="50" min="10" max="200">
+                                </div>
+                            </div>
+                            <div id="upload-result" class="upload-result">
+                                <h4>추출된 단어</h4>
+                                <div id="extracted-words" class="extracted-words"></div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header-actions">
+                                <button id="tab-file-upload" class="btn btn-sm btn-primary"
+                                    onclick="switchUploadTab('file')">파일 업로드</button>
+                                <button id="tab-text-input" class="btn btn-sm btn-outline"
+                                    onclick="switchUploadTab('text')">텍스트 직접 입력</button>
+                            </div>
+
+                            <div id="section-file-upload">
+                                <p class="upload-desc">
+                                    PDF, CSV 또는 TXT 파일에 있는 단어 목록을 직접 업로드하세요.<br>
+                                    AI가 자동으로 뜻, 예문, 발음을 채워줍니다.
+                                </p>
+                                <div id="wordlist-upload-zone" class="upload-zone">
+                                    <div class="upload-icon">📑</div>
+                                    <p>단어 목록 파일(PDF, CSV, TXT)을 여기로 드래그하세요</p>
+                                    <input type="file" id="wordlist-file-input" accept=".pdf,.csv,.txt">
+                                </div>
+                            </div>
+
+                            <div id="section-text-input">
+                                <p class="upload-desc">
+                                    추가하고 싶은 단어들을 아래에 입력하세요. (줄바꿈이나 콤마로 구분)
+                                </p>
+                                <textarea id="bulk-text-input" class="form-control" rows="8"
+                                    placeholder="예시:\nSerendipity\nEphemeral\nLuminous, Tranquility"></textarea>
+                            </div>
+
+                            <div class="upload-options upload-options-vertical">
+                                <div class="option-group">
+                                    <label>대상 언어</label>
+                                    <select id="wordlist-language">
+                                        <option value="en">영어 (English)</option>
+                                        <option value="ja">일본어 (日本語)</option>
+                                        <option value="zh">중국어 (中文)</option>
+                                    </select>
+                                </div>
+                                <button id="wordlist-upload-btn" class="btn btn-primary btn-upload-action">
+                                    업로드 및 분석 시작
+                                </button>
+                            </div>
+                            <div id="wordlist-upload-result" class="upload-result">
+                                <h4>업로드 결과</h4>
+                                <div id="wordlist-result-content"></div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3 class="card-title">💡 오늘의 학습 미리보기</h3>
+                            <div id="today-words-preview" class="today-words-list">
+                                <!-- Chips injected by JS -->
+                            </div>
+                            <button class="btn btn-primary" onclick="showView('daily')">학습 시작하기</button>
+                        </div>
+                    </div>
+
+                    <div class="side-column">
+                        <div class="card card-center">
+                            <h3 class="card-title">전체 진행률</h3>
+                            <div class="progress-ring-container">
+                                <svg class="progress-ring">
+                                    <circle class="progress-ring-bg" cx="75" cy="75" r="52" />
+                                    <circle id="progress-ring" class="progress-ring-fill" cx="75" cy="75" r="52" />
+                                </svg>
+                                <div class="progress-ring-text">
+                                    <span class="progress-percent" id="progress-percent">0%</span>
+                                    <span class="progress-label">Mastered</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h3 class="card-title">📊 학습 현황</h3>
+                            <div class="chart-container" id="progress-chart">
+                                <svg viewBox="0 0 200 200" class="donut-chart">
+                                    <circle cx="100" cy="100" r="80" fill="none" stroke="var(--bg-tertiary)" stroke-width="20"/>
+                                    <circle id="chart-mastered" cx="100" cy="100" r="80" fill="none" stroke="var(--accent-green)" stroke-width="20" stroke-dasharray="0 502.65" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+                                    <circle id="chart-learning" cx="100" cy="100" r="80" fill="none" stroke="var(--accent-blue)" stroke-width="20" stroke-dasharray="0 502.65" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+                                    <circle id="chart-due" cx="100" cy="100" r="80" fill="none" stroke="var(--accent-orange)" stroke-width="20" stroke-dasharray="0 502.65" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+                                    <text x="100" y="92" text-anchor="middle" class="chart-percent" id="chart-percent-text">0%</text>
+                                    <text x="100" y="115" text-anchor="middle" class="chart-label-text">마스터율</text>
+                                </svg>
+                            </div>
+                            <div class="chart-legend" id="chart-legend">
+                                <div class="legend-item"><span class="legend-dot" style="background:var(--accent-green)"></span> 마스터 <strong id="legend-mastered">0</strong></div>
+                                <div class="legend-item"><span class="legend-dot" style="background:var(--accent-blue)"></span> 학습 중 <strong id="legend-learning">0</strong></div>
+                            <div class="legend-item"><span class="legend-dot" style="background:var(--accent-orange)"></span> 복습 필요 <strong id="legend-due">0</strong></div>
+                        </div>
+                        </div>
+                        <div class="card">
+                            <h3 class="card-title">🔥 학습 현황</h3>
+                            <div id="streak-display" class="streak-display">
+                                <div class="streak-number" id="streak-count">0</div>
+                                <div class="streak-label">일 연속 학습</div>
+                            </div>
+                            <div id="weekly-chart" class="weekly-chart">
+                                <!-- SVG chart injected by JS -->
+                            </div>
+                            <div id="lang-breakdown" class="lang-breakdown"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Batch View -->
+            <div id="daily-view" class="view">
+                <header class="view-header">
+                    <div>
+                        <h1>단어 학습</h1>
+                        <p class="date-display">7단어씩 학습해보세요. 원하는 만큼 계속할 수 있습니다.</p>
+                    </div>
+                </header>
+
+                <div class="card daily-controls-card">
+                    <div class="daily-controls-inner">
+                        <div class="option-group">
+                            <label>학습 언어</label>
+                            <select id="study-language">
+                                <option value="en">영어 (English)</option>
+                                <option value="ja">일본어 (日本語)</option>
+                                <option value="zh">중국어 (中文)</option>
+                            </select>
+                        </div>
+                        <button id="new-batch-btn" class="btn btn-primary">
+                            🔄 새로운 7단어 불러오기
+                        </button>
+                    </div>
+                </div>
+
+                <div id="word-carousel" class="word-carousel">
+                    <!-- Cards injected by JS -->
+                </div>
+
+                <div class="daily-actions">
+                    <button id="generate-story-btn" class="btn btn-primary btn-lg">✨ AI 스토리 생성</button>
+                    <button id="gemini-live-btn" class="btn btn-primary btn-lg btn-gemini">🎙️ AI 코치와 음성대화</button>
+                </div>
+
+                <div id="story-section" class="story-section">
+                    <h3>Generated Story</h3>
+                    <div id="story-content" class="story-content"></div>
+                </div>
+            </div>
+
+            <!-- Words List View -->
+            <div id="words-view" class="view">
+                <header class="view-header">
+                    <div>
+                        <h1>단어 목록</h1>
+                        <p class="date-display">나만의 단어장을 관리하세요.</p>
+                    </div>
+                    <div class="view-actions">
+
+                    </div>
+                </header>
+
+                <div class="card">
+                    <div class="filter-bar">
+                        <input type="text" id="word-search" class="search-input" placeholder="🔍 단어, 뜻, 예문 검색..." oninput="debouncedLoadWords()">
+                        <div class="filter-group">
+                            <select id="language-filter" class="select-filter">
+                                <option value="">🌐 모든 언어</option>
+                                <option value="en">English (영어)</option>
+                                <option value="ja">Japanese (일본어)</option>
+                                <option value="zh">Chinese (중국어)</option>
+                            </select>
+                            <select id="source-filter" class="select-filter">
+                                <option value="">📄 모든 소스</option>
+                                <!-- Populated dynamically -->
+                            </select>
+                            <select id="level-filter" class="select-filter">
+                                <option value="">📊 모든 레벨</option>
+                                <option value="B2">B2</option>
+                                <option value="C1">C1</option>
+                                <option value="C2">C2</option>
+                            </select>
+                            <select id="priorityFilter" class="select-filter">
+                                <option value="">🏷️ 모든 분류</option>
+                                <option value="1">⭐⭐⭐ 최우선</option>
+                                <option value="2">⭐⭐ 2순위</option>
+                                <option value="3">⭐ 3순위</option>
+                                <option value="4">📉 중요/삭제</option>
+                                <option value="0">미분류</option>
+                            </select>
+                        </div>
+                        <button id="add-word-btn" class="btn btn-primary">+ 수동으로 단어 추가</button>
+                    </div>
+
+                    <table class="words-table">
+                        <thead>
+                            <tr>
+                                <th>단어</th>
+                                <th>품사</th>
+                                <th>레벨</th>
+                                <th>의미</th>
+                                <th>숙련도</th>
+                                <th>분류</th>
+                                <th>다음 복습</th>
+                                <th>액션</th>
+                            </tr>
+                        </thead>
+                        <tbody id="words-table-body">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                    <div id="pagination-controls" class="pagination-controls"></div>
+                </div>
+            </div>
+
+            <!-- Documents View -->
+            <div id="documents-view" class="view">
+                <header class="view-header">
+                    <div>
+                        <h1>문서 관리</h1>
+                        <p class="date-display">업로드된 문서와 단어를 관리하세요.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="exportAnki()">📥 Anki 내보내기</button>
+                </header>
+                <div id="documents-list" class="documents-grid">
+                    <!-- Cards injected by JS -->
+                </div>
+            </div>
+
+            <!-- Quiz View -->
+            <div id="quiz-view" class="view">
+                <header class="view-header">
+                    <h1>퀴즈</h1>
+                </header>
+                <div id="quiz-container" class="quiz-container">
+                    <div class="quiz-start">
+                        <div class="quiz-icon">❓</div>
+                        <h2>단어 퀴즈</h2>
+                        <p>학습한 단어를 테스트해보세요.</p>
+
+                        <div class="quiz-type-cards" id="quiz-type-cards">
+                            <div class="quiz-type-card selected" data-type="mixed">
+                                <span class="qtc-icon">📝</span>
+                                <span class="qtc-name">종합</span>
+                                <span class="qtc-desc">모든 유형 혼합</span>
+                            </div>
+                            <div class="quiz-type-card" data-type="meaning">
+                                <span class="qtc-icon">🔤</span>
+                                <span class="qtc-name">뜻→단어</span>
+                                <span class="qtc-desc">뜻을 보고 단어 선택</span>
+                            </div>
+                            <div class="quiz-type-card" data-type="word">
+                                <span class="qtc-icon">📖</span>
+                                <span class="qtc-name">단어→뜻</span>
+                                <span class="qtc-desc">단어를 보고 뜻 선택</span>
+                            </div>
+                            <div class="quiz-type-card" data-type="fill_blank">
+                                <span class="qtc-icon">✏️</span>
+                                <span class="qtc-name">빈칸채우기</span>
+                                <span class="qtc-desc">문장 속 빈칸 완성</span>
+                            </div>
+                            <div class="quiz-type-card" data-type="listening">
+                                <span class="qtc-icon">🎧</span>
+                                <span class="qtc-name">리스닝</span>
+                                <span class="qtc-desc">듣고 뜻 맞추기</span>
+                            </div>
+                            <div class="quiz-type-card" data-type="spelling">
+                                <span class="qtc-icon">⌨️</span>
+                                <span class="qtc-name">스펠링</span>
+                                <span class="qtc-desc">뜻을 보고 직접 입력</span>
+                            </div>
+                            <div class="quiz-type-card" data-type="dictation">
+                                <span class="qtc-icon">🎤</span>
+                                <span class="qtc-name">딕테이션</span>
+                                <span class="qtc-desc">듣고 직접 입력</span>
+                            </div>
+                        </div>
+
+                        <!-- Hidden select for backward compatibility -->
+                        <select id="quiz-type-select" style="display:none">
+                            <option value="mixed">혼합</option>
+                            <option value="word">단어→뜻</option>
+                            <option value="meaning">뜻→단어</option>
+                            <option value="fill_blank">빈칸 채우기</option>
+                            <option value="listening">리스닝</option>
+                            <option value="spelling">스펠링</option>
+                            <option value="dictation">딕테이션</option>
+                        </select>
+
+                        <div class="quiz-setup">
+                            <div class="option-group">
+                                <label>문제 수</label>
+                                <select id="quiz-count-select">
+                                    <option value="5">5문제</option>
+                                    <option value="10" selected>10문제</option>
+                                    <option value="20">20문제</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="start-batch-quiz-btn" class="btn btn-primary btn-lg" onclick="startBatchQuiz()">퀴즈 시작</button>
+                        <p style="margin-top:12px;color:var(--text-tertiary);font-size:0.85rem">또는</p>
+                        <button id="start-quiz-btn" class="btn btn-outline" onclick="startQuiz()">AI 퀴즈 (1문제씩)</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="word-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="word-modal-title">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <div id="word-detail"></div>
+        </div>
+    </div>
+
+    <div id="add-word-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="add-word-modal-title">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <h2 class="modal-heading" id="add-word-modal-title">새 단어 추가</h2>
+            <form id="add-word-form">
+                <div class="form-group">
+                    <label>단어</label>
+                    <input type="text" name="word" required placeholder="예: Serendipity">
+                </div>
+                <div class="form-group">
+                    <label>레벨 (선택)</label>
+                    <select name="cefr_level">
+                        <option value="C1">C1</option>
+                        <option value="C2">C2</option>
+                        <option value="B2">B2</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">추가하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="gemini-live-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="gemini-modal-title">
+        <div class="modal-overlay"></div>
+        <div class="modal-content gemini-modal-content">
+            <button class="modal-close">&times;</button>
+            <h2 class="gemini-modal-title" id="gemini-modal-title">
+                <span>🎙️</span> AI Live 실전회화
+            </h2>
+            <p class="gemini-modal-desc">
+                휴대폰의 Gemini 앱을 열고 아래 프롬프트를 사용하여 <strong>Live(음성 대화)</strong>를 시작하세요.
+            </p>
+
+            <div class="gemini-form-group">
+                <label class="settings-label">대화 스타일 선택</label>
+                <select id="gemini-prompt-mode" class="gemini-prompt-select" onchange="updateGeminiPrompt()">
+                    <option value="base">Base Version (기본 코칭)</option>
+                    <option value="normal">Normal Version (친절한 코칭)</option>
+                    <option value="advanced">Advanced Version (도전적인 대화)</option>
+                    <option value="story-talk">Talk About AI Story (스토리 토킹)</option>
+                </select>
+            </div>
+
+            <div class="gemini-layout">
+                <div class="gemini-prompt-col">
+                    <div class="gemini-prompt-box">
+                        <h4 class="gemini-prompt-label">생성된 프롬프트 (Prompt)</h4>
+                        <div id="gemini-prompt-text"></div>
+                        <div class="gemini-prompt-actions">
+                            <button class="btn btn-primary" onclick="copyGeminiPrompt()">📋 프롬프트 복사</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gemini-qr-col">
+                    <div class="gemini-qr-frame">
+                        <img id="gemini-qr-code" src="" alt="QR Code" width="200" height="200">
+                    </div>
+                    <div class="gemini-qr-info">
+                        <h4>📱 연결 방법</h4>
+                        <ol class="gemini-qr-steps">
+                            <li>카메라로 <strong>QR 스캔</strong></li>
+                            <li>텍스트 복사 후 <strong>Gemini 실행</strong></li>
+                            <li><strong>Live(음성)</strong> 시작</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="word-selection-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="selection-modal-title">
+        <div class="modal-overlay"></div>
+        <div class="modal-content selection-modal-content">
+            <button class="modal-close">&times;</button>
+            <h2 class="modal-heading-sm" id="selection-modal-title">단어 선택</h2>
+            <p class="selection-modal-desc">
+                추출된 단어 중 저장할 단어를 선택하세요. (<span id="selected-count">0</span>개 선택됨)
+            </p>
+
+            <div class="selection-controls">
+                <button class="btn btn-sm btn-outline" onclick="selectAllWords(true)">전체 선택</button>
+                <button class="btn btn-sm btn-outline" onclick="selectAllWords(false)">전체 해제</button>
+            </div>
+
+            <div id="selection-list">
+                <!-- Checkboxes injected by JS -->
+            </div>
+
+            <div class="selection-form-actions">
+                <button class="btn btn-primary" onclick="confirmWordListUpload()">선택한 단어 저장하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" role="status">
+        <div class="loading-spinner"></div>
+        <p class="loading-text">잠시만 기다려주세요...</p>
+    </div>
+
+    <div id="settings-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <h2 class="modal-heading" id="settings-modal-title">⚙️ 설정</h2>
+
+            <div class="settings-section">
+                <h3 class="settings-section-title">디자인 테마</h3>
+                <div class="option-group">
+                    <label>테마 선택</label>
+                    <select id="theme-select" onchange="changeTheme(this.value)">
+                        <option value="original">Original (Cyber/Gamer) - 기본</option>
+                        <option value="black">Black (Apple Style)</option>
+                        <option value="mckinsey">McKinsey (Professional)</option>
+                        <option value="toystory">Toy Story (Pixar)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3 class="settings-section-title">SRS 알고리즘</h3>
+                <div class="option-group">
+                    <label>복습 스케줄링 알고리즘</label>
+                    <select id="srs-algorithm-select">
+                        <option value="sm2">SM-2 (기본)</option>
+                        <option value="fsrs">FSRS (최신)</option>
+                    </select>
+                    <p class="settings-hint">FSRS는 더 정밀한 복습 간격을 제공합니다. fsrs 패키지 설치 필요.</p>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3 class="settings-section-title accent">Obsidian 연동</h3>
+                <div class="settings-form-group">
+                    <label class="settings-label">단어장 폴더 경로 (Vocabulary)</label>
+                    <input type="text" id="obsidian-vocab-path" class="settings-input"
+                        placeholder="예: ~/Obsidian/Vault/Vocabulary">
+                </div>
+                <div class="settings-form-group">
+                    <label class="settings-label">데일리 노트 폴더 경로 (Daily Notes)</label>
+                    <input type="text" id="obsidian-daily-path" class="settings-input"
+                        placeholder="예: ~/Obsidian/Vault/Daily">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary btn-fullwidth" onclick="saveSettings()">저장하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Load App Logic -->
+    <script src="/static/app.js?v=37"></script>
+</body>
+
+</html>
